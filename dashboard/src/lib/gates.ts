@@ -48,7 +48,7 @@ export interface GateDefinition {
   checks: string;
   /** Pass/fail rule as implemented in the workflow. */
   rule: string;
-  /** Whether the job publishes machine-readable results (SARIF/JSON). None do today. */
+  /** Whether the workflow definition in this repo writes SARIF/JSON for this gate and uploads it as an artifact. */
   publishesFindings: boolean;
   /** Repo(s) the gate scans, as named in the workflow. */
   scans: string;
@@ -61,7 +61,7 @@ export const GATES: GateDefinition[] = [
     title: 'Secret scanning',
     checks: 'Hard-coded secrets, tokens and keys in the files of the GitOps target repo.',
     rule: 'Any detected secret fails the job (gitleaks exit code 1).',
-    publishesFindings: false,
+    publishesFindings: true,
     scans: 'hvs0/enterprise-gitops-platform',
   },
   {
@@ -70,7 +70,7 @@ export const GATES: GateDefinition[] = [
     title: 'Python SAST',
     checks: 'Common Python security issues in the orders-api application code.',
     rule: 'Fails on medium-or-higher severity findings (bandit -ll).',
-    publishesFindings: false,
+    publishesFindings: true,
     scans: 'enterprise-gitops-platform: services/orders-api/app',
   },
   {
@@ -79,7 +79,7 @@ export const GATES: GateDefinition[] = [
     title: 'Dependency vulnerabilities',
     checks: 'Known CVEs in the pinned Python requirements of orders-api.',
     rule: 'Fails if any requirement has a known vulnerability.',
-    publishesFindings: false,
+    publishesFindings: true,
     scans: 'enterprise-gitops-platform: services/orders-api/requirements.txt',
   },
   {
@@ -88,7 +88,7 @@ export const GATES: GateDefinition[] = [
     title: 'IaC policy',
     checks: 'Misconfigurations in the Helm chart and the Terraform code.',
     rule: 'Fails on any failed checkov policy in either scan.',
-    publishesFindings: false,
+    publishesFindings: true,
     scans: 'enterprise-gitops-platform: charts/orders-api (Helm); aws-infrastructure-automation: terraform (Terraform)',
   },
   {
@@ -97,7 +97,7 @@ export const GATES: GateDefinition[] = [
     title: 'Container image scan',
     checks: 'OS and library vulnerabilities in the orders-api image built in the job.',
     rule: 'Fails on HIGH or CRITICAL vulnerabilities that have a fix (--ignore-unfixed).',
-    publishesFindings: false,
+    publishesFindings: true,
     scans: 'enterprise-gitops-platform: services/orders-api (built image)',
   },
 ];

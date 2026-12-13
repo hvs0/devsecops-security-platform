@@ -68,3 +68,44 @@ export function stubFetch(routes: Array<[string, () => Response]>) {
   vi.stubGlobal('fetch', fn);
   return fn;
 }
+
+/**
+ * A raw scan-summary/v1 document shaped like scripts/ci/normalize.py output for the
+ * gitleaks failure run recorded in docs/SECURITY-RUNS.md (one high finding).
+ */
+export function scanSummaryFixture(overrides: Record<string, any> = {}): Record<string, any> {
+  return {
+    schema: 'scan-summary/v1',
+    scanner: 'gitleaks',
+    scanner_version: '8.24.3',
+    run_id: 0,
+    origin: 'local',
+    commit: '0000000000000000000000000000000000000000',
+    target: 'fixture',
+    generated_at: '2026-12-14T00:00:00Z',
+    status: 'failed',
+    counts: { critical: 0, high: 1, medium: 0, low: 0, unknown: 0 },
+    findings: [
+      {
+        id: 'aws-access-token',
+        severity: 'high',
+        title: 'Identified a pattern that may indicate AWS credentials',
+        component: 'config.env',
+        location: 'config.env:1',
+        remediation: 'Revoke or rotate the credential, remove it from the file and from git history.',
+      },
+    ],
+    ...overrides,
+  };
+}
+
+/** Routes for every scan-results file: the given docs answer 200 JSON, all others 404. */
+export function scanRoutes(docs: Record<string, any> = {}): Array<[string, () => Response]> {
+  const files = ['summary-gitleaks.json', 'summary-bandit.json', 'summary-pip-audit.json',
+    'summary-checkov-helm.json', 'summary-checkov-terraform.json', 'summary-trivy.json',
+    'summary-semgrep.json', 'summary-conftest.json'];
+  return files.map((file): [string, () => Response] => [
+    `scan-results/${file}`,
+    () => (file in docs ? jsonResponse(docs[file]) : new Response('not found', { status: 404 })),
+  ]);
+}
