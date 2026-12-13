@@ -1,4 +1,4 @@
-name: DevSecOps gates
+fix/gitleaks-yaml,name: DevSecOps gates
 
 # Scans two other repos with real tools. Any failing gate fails the run.
 on:
@@ -108,3 +108,4 @@ jobs:
                "${{ needs.dependencies.result }}" = "success" -a \
                "${{ needs.iac.result }}" = "success" -a \
                "${{ needs.container.result }}" = "success"
+
