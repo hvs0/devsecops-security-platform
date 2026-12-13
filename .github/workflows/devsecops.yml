@@ -1,4 +1,4 @@
-fix/gitleaks-yaml,name: DevSecOps gates
+name: DevSecOps gates
 
 # Scans two other repos with real tools. Any failing gate fails the run.
 on:
