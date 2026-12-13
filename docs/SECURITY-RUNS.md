@@ -10,8 +10,8 @@ evidence, and they are listed at the end.
 | --- | --- |
 | Workflow file on `main` | Original version. Pass/fail only, no machine-readable output. |
 | Workflow file on `feature/completion-audit` | Adds JSON/SARIF output and uploads `scan-<scanner>-<run_id>` artifacts, `semgrep`, `conftest` and `sbom` jobs, and an aggregate gate that calls `scripts/ci/gate.py`. **Not pushed.** The `gh` token has no `workflow` scope, so GitHub rejects pushes that change `.github/workflows/`. |
-| Workflow CI runs read from GitHub | None read in this session. |
-| Trivy 0.65.0 (gate 5) | **Not run.** Needs Docker to build and scan the image. Docker is not installed here. The Windows binary for v0.65.0 is not published on GitHub (the tag exists, the release has no assets, and the download URL returns 404). |
+| Workflow CI runs read from GitHub | Run `49136332377` on `main` (commit `4f3249d`, 2026-12-13 16:47Z): conclusion `success`, all five gate jobs and the security gate `success`. See "CI evidence" below. |
+| Trivy 0.65.0 (gate 5) | **Not run locally.** Needs Docker to build and scan the image. Docker is not installed here, and the Windows binary for v0.65.0 is not published (the tag exists, the release has no assets, the download URL returns 404). CI gate 5 passed in run `49136332377`. |
 | Semgrep 1.189.0 (gate 6) | **Not run.** No Windows build was attempted. |
 | Syft (SBOM job) | **Not run.** Informational only, not gated. |
 
@@ -137,6 +137,22 @@ python scripts/ci/gate.py secrets=failure sast=success dependencies=success iac=
 
 Result: prints `secrets  failure  FAIL` and `FAILED: at least one required gate did not
 succeed`, exit **1**.
+
+## CI evidence
+
+Read with `gh run list` and `gh run view --log` on `hvs0/devsecops-security-platform`:
+
+- Run `49136332377` (push to `main`, commit `4f3249d`): conclusion `success`. Gate 1 (gitleaks),
+  Gate 2 (bandit), Gate 3 (pip-audit), Gate 4 (checkov) and Gate 5 (trivy) all `success`, and the
+  security gate `success`.
+- Its checkov log for the Helm chart: `Passed checks: 87, Failed checks: 0, Skipped checks: 3`.
+  For Terraform: `Passed checks: 137, Failed checks: 0, Skipped checks: 26`.
+- The Terraform code is in `aws-infrastructure-automation`, which the workflow checks out at its
+  default branch with no pinned SHA. That repo moved after the run (commit `09c1924` at 15:57Z
+  was the newest commit before the run; `07d0061` came at 17:23Z). On `07d0061` the same
+  checkov command gives `Passed 147, Failed 1, Skipped 30` (CKV2_AWS_61, see above). The gate
+  result therefore changes without any change in this repo.
+- Only the workflow file on `main` ran. The changes on `feature/completion-audit` have never run in CI.
 
 ## Scan summaries (`scan-summary/v1`)
 
