@@ -20,9 +20,8 @@ jobs:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run gitleaks (CLI, scans target repo files)
+        run: docker run --rm -v "$PWD/target-gitops:/repo" zricethezav/gitleaks:v8.24.3 detect --source /repo --no-git --redact
 
   sast:
     name: Gate 2 - Python SAST (bandit, medium+ severity fails)
@@ -85,12 +84,8 @@ jobs:
           path: target-gitops
       - name: Build image
         run: docker build -t orders-api:ci target-gitops/services/orders-api
-      - uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          image-ref: orders-api:ci
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+      - name: Run Trivy (image scan, HIGH/CRITICAL with a fix fails)
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 orders-api:ci
 
   gate:
     name: Security gate (all gates must pass)
