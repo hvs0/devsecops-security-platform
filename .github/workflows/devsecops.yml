@@ -143,25 +143,27 @@ jobs:
       - run: pip install checkov==3.4.15
       - name: Helm chart (SARIF report, then gate)
         run: |
-          mkdir -p reports
+          mkdir -p reports/checkov-helm
           set +e
-          checkov -d target-gitops/charts/orders-api --framework helm --quiet -o sarif > reports/checkov-helm.sarif
+          checkov -d target-gitops/charts/orders-api --framework helm --quiet -o sarif \
+            --output-file-path reports/checkov-helm
           rc=$?
           set -e
           python3 scripts/ci/normalize.py --parser sarif --scanner checkov --scanner-version 3.4.15 \
-            --report reports/checkov-helm.sarif --out reports/summary-checkov-helm.json \
+            --report reports/checkov-helm/results_sarif.sarif --out reports/summary-checkov-helm.json \
             --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
             --run-id "${{ github.run_id }}" --exit-code "$rc"
           exit "$rc"
       - name: Terraform (SARIF report, then gate)
         run: |
-          mkdir -p reports
+          mkdir -p reports/checkov-terraform
           set +e
-          checkov -d target-aws/terraform --framework terraform --quiet -o sarif > reports/checkov-terraform.sarif
+          checkov -d target-aws/terraform --framework terraform --quiet -o sarif \
+            --output-file-path reports/checkov-terraform
           rc=$?
           set -e
           python3 scripts/ci/normalize.py --parser sarif --scanner checkov --scanner-version 3.4.15 \
-            --report reports/checkov-terraform.sarif --out reports/summary-checkov-terraform.json \
+            --report reports/checkov-terraform/results_sarif.sarif --out reports/summary-checkov-terraform.json \
             --target "$AWS_REPO" --commit "${{ steps.src_aws.outputs.sha }}" \
             --run-id "${{ github.run_id }}" --exit-code "$rc"
           exit "$rc"
@@ -331,19 +333,14 @@ jobs:
     needs: [secrets, sast, dependencies, iac, container, semgrep, policy]
     if: always()
     steps:
-      - name: Summarize
+      - uses: actions/checkout@v4
+      - name: Fail unless every gate job succeeded
         run: |
-          echo "secrets:      ${{ needs.secrets.result }}"
-          echo "sast:         ${{ needs.sast.result }}"
-          echo "dependencies: ${{ needs.dependencies.result }}"
-          echo "iac:          ${{ needs.iac.result }}"
-          echo "container:    ${{ needs.container.result }}"
-          echo "semgrep:      ${{ needs.semgrep.result }}"
-          echo "policy:       ${{ needs.policy.result }}"
-          test "${{ needs.secrets.result }}" = "success" -a \
-               "${{ needs.sast.result }}" = "success" -a \
-               "${{ needs.dependencies.result }}" = "success" -a \
-               "${{ needs.iac.result }}" = "success" -a \
-               "${{ needs.container.result }}" = "success" -a \
-               "${{ needs.semgrep.result }}" = "success" -a \
-               "${{ needs.policy.result }}" = "success"
+          python3 scripts/ci/gate.py \
+            secrets=${{ needs.secrets.result }} \
+            sast=${{ needs.sast.result }} \
+            dependencies=${{ needs.dependencies.result }} \
+            iac=${{ needs.iac.result }} \
+            container=${{ needs.container.result }} \
+            semgrep=${{ needs.semgrep.result }} \
+            policy=${{ needs.policy.result }}
