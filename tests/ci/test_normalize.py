@@ -1,8 +1,7 @@
 """Tests for scripts/ci/normalize.py.
 
-Fixture files under tests/ci/fixtures/ are native scanner outputs captured from a
-real run of the devsecops workflow (artifacts scan-<scanner>-<run_id>). Inline dicts
-cover mapping rules that the captured run does not exercise.
+Fixture files under tests/ci/fixtures/ are native scanner outputs from real local runs
+(see docs/SECURITY-RUNS.md). Inline dicts cover mapping rules the fixtures do not exercise.
 """
 
 import json
@@ -15,7 +14,7 @@ import normalize
 FIXTURES = Path(__file__).parent / "fixtures"
 SEVERITIES = {"critical", "high", "medium", "low", "unknown"}
 TOP_KEYS = {
-    "schema", "scanner", "scanner_version", "run_id", "commit", "target",
+    "schema", "scanner", "scanner_version", "run_id", "origin", "commit", "target",
     "generated_at", "status", "counts", "findings",
 }
 FINDING_KEYS = {"id", "severity", "title", "component", "location", "remediation"}
@@ -52,38 +51,69 @@ def assert_schema(doc):
     assert sum(doc["counts"].values()) == len(doc["findings"])
 
 
-# --- captured outputs from the real run -----------------------------------
+# --- native outputs from real scanner runs --------------------------------
+# Clean runs were made against the target repos at the commits recorded in
+# docs/SECURITY-RUNS.md. Failing runs were made on small sample inputs that were
+# written on purpose to trigger one finding each (see the same document).
 
-CAPTURED = [
-    ("gitleaks", "gitleaks", ["gitleaks", "gitleaks.json"]),
-    ("bandit", "bandit", ["bandit", "bandit.json"]),
-    ("pip-audit", "pip-audit", ["pip-audit", "pip-audit.json"]),
-    ("sarif", "checkov-helm", ["checkov", "checkov-helm.sarif"]),
-    ("sarif", "checkov-terraform", ["checkov", "checkov-terraform.sarif"]),
-    ("trivy", "trivy", ["trivy", "trivy.json"]),
-    ("sarif", "semgrep", ["semgrep", "semgrep.sarif"]),
-    ("conftest", "conftest", ["conftest", "conftest.json"]),
+CLEAN = [
+    ("gitleaks", ["gitleaks", "gitleaks-clean.json"]),
+    ("bandit", ["bandit", "bandit-clean.json"]),
+    ("pip-audit", ["pip-audit", "pip-audit-clean.json"]),
+    ("conftest", ["conftest", "conftest-clean.json"]),
 ]
 
 
-@pytest.mark.parametrize("parser,label,path", CAPTURED, ids=[c[1] for c in CAPTURED])
-def test_captured_output_normalizes_to_schema(parser, label, path):
-    data = load(*path)
-    doc = summary(parser, data, exit_code=0)
+@pytest.mark.parametrize("parser,path", CLEAN, ids=[c[1][-1] for c in CLEAN])
+def test_clean_run_normalizes_to_schema_and_passes(parser, path):
+    doc = summary(parser, load(*path), exit_code=0)
     assert_schema(doc)
     assert doc["status"] == "passed"
+    assert doc["findings"] == []
 
 
-@pytest.mark.parametrize("parser,label,path", CAPTURED, ids=[c[1] for c in CAPTURED])
-def test_captured_output_with_failing_gate_is_failed(parser, label, path):
+@pytest.mark.parametrize("parser,path", CLEAN, ids=[c[1][-1] for c in CLEAN])
+def test_clean_run_with_failing_exit_code_is_failed(parser, path):
     doc = summary(parser, load(*path), exit_code=1)
     assert doc["status"] == "failed"
 
 
-def test_gitleaks_captured_report_has_no_secret_fields():
+def test_real_gitleaks_failure_maps_to_one_high_finding():
+    cleaned = normalize.redact_gitleaks(load("gitleaks", "gitleaks.json"))
+    doc = summary("gitleaks", cleaned, exit_code=1)
+    assert_schema(doc)
+    assert doc["counts"]["high"] == 1
+    assert doc["findings"][0]["id"] == "aws-access-token"
+    assert doc["findings"][0]["location"] == "config.env:1"
+
+
+def test_real_gitleaks_failure_output_has_no_secret_fields():
     cleaned = normalize.redact_gitleaks(load("gitleaks", "gitleaks.json"))
     for leak in cleaned:
         assert "Secret" not in leak and "Match" not in leak
+
+
+def test_real_bandit_failure_maps_to_one_high_finding():
+    doc = summary("bandit", load("bandit", "bandit.json"), exit_code=1)
+    assert_schema(doc)
+    assert doc["counts"]["high"] == 1
+    assert doc["findings"][0]["id"] == "B602"
+
+
+def test_real_pip_audit_failure_counts_every_vulnerability_as_unknown_severity():
+    doc = summary("pip-audit", load("pip-audit", "pip-audit-fail.json"), exit_code=1)
+    assert_schema(doc)
+    assert doc["counts"]["unknown"] == 19
+    assert doc["status"] == "failed"
+    assert {f["component"] for f in doc["findings"]} >= {"requests==2.19.0", "urllib3==1.23"}
+
+
+def test_real_conftest_failure_maps_all_deny_rules_to_high():
+    doc = summary("conftest", load("conftest", "conftest-fail.json"), exit_code=1)
+    assert_schema(doc)
+    assert doc["counts"]["high"] == 6
+    ids = {f["id"] for f in doc["findings"]}
+    assert {"NO-ROOT", "NO-PRIVILEGED", "NO-PRIV-ESC", "RES-LIMITS"} <= ids
 
 
 # --- mapping rules -----------------------------------------------------------
@@ -142,6 +172,25 @@ def test_sarif_level_mapping():
     assert doc["counts"]["medium"] == 1
     assert doc["counts"]["low"] == 1
     assert doc["findings"][0]["location"] == "a.py:4"
+
+
+def test_suppressed_sarif_results_are_not_counted_as_findings():
+    raw = {"runs": [{"tool": {"driver": {"rules": []}}, "results": [
+        {"ruleId": "CKV_AWS_18", "level": "warning", "message": {"text": "skipped"},
+         "locations": [{}], "suppressions": [{"kind": "inSource"}]},
+        {"ruleId": "CKV2_AWS_61", "level": "error", "message": {"text": "open"}, "locations": [{}]},
+    ]}]}
+    doc = summary("sarif", raw, exit_code=1)
+    assert doc["counts"] == {"critical": 0, "high": 1, "medium": 0, "low": 0, "unknown": 0}
+    assert [f["id"] for f in doc["findings"]] == ["CKV2_AWS_61"]
+
+
+def test_real_checkov_terraform_output_counts_only_open_findings():
+    doc = summary("sarif", load("checkov", "checkov-terraform.sarif"), exit_code=1)
+    assert_schema(doc)
+    assert doc["counts"]["high"] == 1
+    assert doc["counts"]["medium"] == 0
+    assert doc["findings"][0]["id"] == "CKV2_AWS_61"
 
 
 def test_trivy_unknown_severity_and_fix_version():

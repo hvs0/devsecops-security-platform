@@ -7,13 +7,14 @@ this script with the scanner's exit code, which decides the summary status.
 Usage:
   normalize.py --parser {gitleaks,bandit,pip-audit,sarif,trivy,conftest} \
       --scanner NAME --scanner-version X.Y.Z --report PATH --out PATH \
-      --target TARGET --commit SHA --run-id N --exit-code RC
+      --target TARGET --commit SHA --run-id N --exit-code RC [--origin ci|local]
 
 Severity mapping (also documented in README.md):
   gitleaks  every detected secret -> high (gitleaks has no severity)
   bandit    native issue_severity (HIGH/MEDIUM/LOW)
   pip-audit no severity in the native output -> unknown
   sarif     error -> high, warning -> medium, note -> low, other -> unknown
+            results with a "suppressions" entry are skipped (not counted)
   trivy     native Severity (CRITICAL/HIGH/MEDIUM/LOW/UNKNOWN)
   conftest  every failed deny rule -> high
 """
@@ -129,6 +130,10 @@ def parse_sarif(data) -> list:
         driver = run.get("tool", {}).get("driver", {})
         rules = {r.get("id"): r for r in driver.get("rules", [])}
         for r in run.get("results", []):
+            # A result with a suppression was skipped on purpose in the source (e.g. a
+            # checkov:skip comment with a reason). It is not an open finding.
+            if r.get("suppressions"):
+                continue
             rule_id = r.get("ruleId") or "unknown"
             rule = rules.get(rule_id, {})
             level = r.get("level") or rule.get("defaultConfiguration", {}).get("level", "warning")
@@ -217,6 +222,7 @@ def build_summary(
     target: str,
     findings: list,
     exit_code: int,
+    origin: str = "ci",
     generated_at: str | None = None,
 ) -> dict:
     return {
@@ -224,6 +230,7 @@ def build_summary(
         "scanner": scanner,
         "scanner_version": scanner_version,
         "run_id": int(run_id),
+        "origin": origin,
         "commit": commit,
         "target": target,
         "generated_at": generated_at or utc_now(),
@@ -244,6 +251,8 @@ def run(argv=None) -> int:
     p.add_argument("--commit", required=True)
     p.add_argument("--run-id", required=True, type=int)
     p.add_argument("--exit-code", required=True, type=int)
+    p.add_argument("--origin", default="ci", choices=("ci", "local"),
+                   help="ci for a GitHub Actions run, local for a run made on a developer machine")
     args = p.parse_args(argv)
 
     data = json.loads(args.report.read_text(encoding="utf-8-sig"))
@@ -260,6 +269,7 @@ def run(argv=None) -> int:
         target=args.target,
         findings=findings,
         exit_code=args.exit_code,
+        origin=args.origin,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

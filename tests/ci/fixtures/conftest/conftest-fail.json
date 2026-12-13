@@ -1,0 +1,45 @@
+[
+	{
+		"filename": "rendered.yaml",
+		"namespace": "main",
+		"successes": 0,
+		"failures": [
+			{
+				"msg": "[NO-PRIV-ESC] Deployment/sample-api container api must set allowPrivilegeEscalation: false",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			},
+			{
+				"msg": "[NO-PRIVILEGED] Deployment/sample-api container api runs privileged",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			},
+			{
+				"msg": "[NO-ROOT] Deployment/sample-api container api must set runAsNonRoot: true",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			},
+			{
+				"msg": "[NO-ROOT] Deployment/sample-api container api runs as UID 0",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			},
+			{
+				"msg": "[RES-LIMITS] Deployment/sample-api container api has no resources.limits.cpu",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			},
+			{
+				"msg": "[RES-LIMITS] Deployment/sample-api container api has no resources.limits.memory",
+				"metadata": {
+					"query": "data.main.deny"
+				}
+			}
+		]
+	}
+]
