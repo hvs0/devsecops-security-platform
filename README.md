@@ -1,5 +1,18 @@
 # DevSecOps Security Platform
 
+## Hosted dashboard
+
+- **Results dashboard:** https://devsecops-dashboard.vercel.app (HTTP 200 on 14 Dec 2026). Read-only view of the gate results.
+
+## What it does
+
+A GitHub Actions pipeline with five security gates (secrets, Python SAST, dependency audit, IaC policy, container image scan) and an aggregate gate that fails if any gate fails. It scans the AWS infrastructure and enterprise GitOps repositories. The dashboard shows the results.
+
+## Technologies
+
+GitHub Actions, gitleaks, Bandit, pip-audit, Checkov, Trivy, Python, React, TypeScript, Vite, Tailwind CSS, Recharts, Vitest, Playwright.
+
+
 A GitHub Actions pipeline with five security gates and a security gate that aggregates them, plus a read-only dashboard for the results.
 
 **Dashboard:** https://devsecops-dashboard.vercel.app
