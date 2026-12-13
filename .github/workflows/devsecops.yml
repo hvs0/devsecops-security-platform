@@ -1,6 +1,8 @@
 name: DevSecOps gates
 
 # Scans two other repos with real tools. Any failing gate fails the run.
+# Every scanner also writes its native report and a normalized scan-summary/v1 file,
+# uploaded as the artifact scan-<scanner>-<run_id>. Artifacts are uploaded even when a gate fails.
 on:
   push:
     branches: [main]
@@ -10,87 +12,323 @@ on:
 permissions:
   contents: read
 
+env:
+  GITOPS_REPO: hvs0/enterprise-gitops-platform
+  AWS_REPO: hvs0/aws-infrastructure-automation
+
 jobs:
   secrets:
     name: Gate 1 - secret scanning (gitleaks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
           fetch-depth: 0
-      - name: Run gitleaks (CLI, scans target repo files)
-        run: docker run --rm -v "$PWD/target-gitops:/repo" zricethezav/gitleaks:v8.24.3 detect --source /repo --no-git --redact
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Run gitleaks (CLI, scans target repo files), write JSON report, gate
+        run: |
+          mkdir -p reports
+          set +e
+          docker run --rm -v "$PWD/target-gitops:/repo" -v "$PWD/reports:/out" \
+            zricethezav/gitleaks:v8.24.3 detect --source /repo --no-git --redact \
+            --report-format json --report-path /out/gitleaks.json
+          rc=$?
+          set -e
+          sudo chown -R "$(id -u):$(id -g)" reports
+          python3 scripts/ci/normalize.py --parser gitleaks --scanner gitleaks --scanner-version 8.24.3 \
+            --report reports/gitleaks.json --out reports/summary-gitleaks.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-gitleaks-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
 
   sast:
     name: Gate 2 - Python SAST (bandit, medium+ severity fails)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install bandit==1.8.3
-      - name: Run bandit
-        run: bandit -r target-gitops/services/orders-api/app -ll
+      - name: Run bandit (JSON report, then medium+ gate)
+        run: |
+          mkdir -p reports
+          set +e
+          bandit -r target-gitops/services/orders-api/app -ll -f json -o reports/bandit.json
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser bandit --scanner bandit --scanner-version 1.8.3 \
+            --report reports/bandit.json --out reports/summary-bandit.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-bandit-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
 
   dependencies:
     name: Gate 3 - dependency vulnerabilities (pip-audit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pip-audit==2.7.3
-      - name: Audit requirements
-        run: pip-audit -r target-gitops/services/orders-api/requirements.txt --progress-spinner off
+      - name: Audit requirements (JSON report, then gate)
+        run: |
+          mkdir -p reports
+          set +e
+          pip-audit -r target-gitops/services/orders-api/requirements.txt --progress-spinner off \
+            -f json -o reports/pip-audit.json
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser pip-audit --scanner pip-audit --scanner-version 2.7.3 \
+            --report reports/pip-audit.json --out reports/summary-pip-audit.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-pip-audit-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
 
   iac:
     name: Gate 4 - IaC policy (checkov)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: hvs0/aws-infrastructure-automation
           path: target-aws
+      - id: src_aws
+        run: echo "sha=$(git -C target-aws rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install checkov==3.4.15
-      - name: Helm chart
-        run: checkov -d target-gitops/charts/orders-api --framework helm --quiet
-      - name: Terraform
-        run: checkov -d target-aws/terraform --framework terraform --quiet
+      - name: Helm chart (SARIF report, then gate)
+        run: |
+          mkdir -p reports
+          set +e
+          checkov -d target-gitops/charts/orders-api --framework helm --quiet -o sarif > reports/checkov-helm.sarif
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser sarif --scanner checkov --scanner-version 3.4.15 \
+            --report reports/checkov-helm.sarif --out reports/summary-checkov-helm.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - name: Terraform (SARIF report, then gate)
+        run: |
+          mkdir -p reports
+          set +e
+          checkov -d target-aws/terraform --framework terraform --quiet -o sarif > reports/checkov-terraform.sarif
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser sarif --scanner checkov --scanner-version 3.4.15 \
+            --report reports/checkov-terraform.sarif --out reports/summary-checkov-terraform.json \
+            --target "$AWS_REPO" --commit "${{ steps.src_aws.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-checkov-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
 
   container:
     name: Gate 5 - container image scan (trivy, HIGH/CRITICAL with a fix fails)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hvs0/enterprise-gitops-platform
+          path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build image
+        run: docker build -t orders-api:ci target-gitops/services/orders-api
+      - name: Run Trivy (JSON report, HIGH/CRITICAL with a fix fails)
+        run: |
+          mkdir -p reports
+          set +e
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/out" \
+            aquasec/trivy:0.65.0 image --severity HIGH,CRITICAL --ignore-unfixed \
+            --format json --output /out/trivy.json --exit-code 1 orders-api:ci
+          rc=$?
+          set -e
+          sudo chown -R "$(id -u):$(id -g)" reports
+          python3 scripts/ci/normalize.py --parser trivy --scanner trivy --scanner-version 0.65.0 \
+            --report reports/trivy.json --out reports/summary-trivy.json \
+            --target orders-api:ci --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-trivy-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
+
+  semgrep:
+    name: Gate 6 - Python SAST (semgrep, ERROR severity fails)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hvs0/enterprise-gitops-platform
+          path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install semgrep==1.189.0
+      - name: Run semgrep (SARIF report of all findings, then ERROR gate)
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          mkdir -p reports
+          rules="--config p/python --config p/owasp-top-ten"
+          semgrep scan $rules --sarif --output reports/semgrep.sarif target-gitops/services/orders-api
+          set +e
+          semgrep scan $rules --severity ERROR --error --quiet target-gitops/services/orders-api
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser sarif --scanner semgrep --scanner-version 1.189.0 \
+            --report reports/semgrep.sarif --out reports/summary-semgrep.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-semgrep-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
+
+  policy:
+    name: Gate 7 - Kubernetes policy (conftest/OPA on rendered Helm chart)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: hvs0/enterprise-gitops-platform
+          path: target-gitops
+      - id: src
+        run: echo "sha=$(git -C target-gitops rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: azure/setup-helm@v5.1.0
+        with:
+          version: v4.3.3
+      - name: Install conftest
+        run: |
+          curl -sSfL -o /tmp/conftest.tar.gz \
+            https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz
+          tar -xzf /tmp/conftest.tar.gz -C /tmp conftest
+          sudo install /tmp/conftest /usr/local/bin/conftest
+          conftest --version
+      - name: Test the policies, render the chart, run conftest, gate
+        run: |
+          mkdir -p reports
+          conftest verify --policy policy
+          helm template orders-api target-gitops/charts/orders-api > reports/rendered.yaml
+          set +e
+          conftest test reports/rendered.yaml --policy policy --output json > reports/conftest.json
+          rc=$?
+          set -e
+          python3 scripts/ci/normalize.py --parser conftest --scanner conftest --scanner-version 0.71.1 \
+            --report reports/conftest.json --out reports/summary-conftest.json \
+            --target "$GITOPS_REPO" --commit "${{ steps.src.outputs.sha }}" \
+            --run-id "${{ github.run_id }}" --exit-code "$rc"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan-conftest-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
+
+  sbom:
+    name: SBOM (syft, orders-api image and Python requirements)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: hvs0/enterprise-gitops-platform
           path: target-gitops
       - name: Build image
         run: docker build -t orders-api:ci target-gitops/services/orders-api
-      - name: Run Trivy (image scan, HIGH/CRITICAL with a fix fails)
-        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.65.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 orders-api:ci
+      - name: Generate SBOMs (SPDX JSON and CycloneDX JSON)
+        run: |
+          mkdir -p reports/requirements-input
+          cp target-gitops/services/orders-api/requirements.txt reports/requirements-input/
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/out" \
+            anchore/syft:v1.57.2 orders-api:ci \
+            -o spdx-json=/out/sbom-image.spdx.json -o cyclonedx-json=/out/sbom-image.cyclonedx.json
+          docker run --rm -v "$PWD/reports/requirements-input:/src:ro" -v "$PWD/reports:/out" \
+            anchore/syft:v1.57.2 dir:/src \
+            -o spdx-json=/out/sbom-requirements.spdx.json -o cyclonedx-json=/out/sbom-requirements.cyclonedx.json
+          sudo chown -R "$(id -u):$(id -g)" reports
+          rm -rf reports/requirements-input
+          {
+            echo "### SBOM package counts (from the generated files)"
+            for f in sbom-image.spdx.json sbom-requirements.spdx.json; do
+              echo "- $f: $(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["packages"]))' "reports/$f") SPDX packages"
+            done
+            for f in sbom-image.cyclonedx.json sbom-requirements.cyclonedx.json; do
+              echo "- $f: $(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("components", [])))' "reports/$f") CycloneDX components"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scan-sbom-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: error
 
   gate:
     name: Security gate (all gates must pass)
     runs-on: ubuntu-latest
-    needs: [secrets, sast, dependencies, iac, container]
+    needs: [secrets, sast, dependencies, iac, container, semgrep, policy]
     if: always()
     steps:
       - name: Summarize
@@ -100,8 +338,12 @@ jobs:
           echo "dependencies: ${{ needs.dependencies.result }}"
           echo "iac:          ${{ needs.iac.result }}"
           echo "container:    ${{ needs.container.result }}"
+          echo "semgrep:      ${{ needs.semgrep.result }}"
+          echo "policy:       ${{ needs.policy.result }}"
           test "${{ needs.secrets.result }}" = "success" -a \
                "${{ needs.sast.result }}" = "success" -a \
                "${{ needs.dependencies.result }}" = "success" -a \
                "${{ needs.iac.result }}" = "success" -a \
-               "${{ needs.container.result }}" = "success"
+               "${{ needs.container.result }}" = "success" -a \
+               "${{ needs.semgrep.result }}" = "success" -a \
+               "${{ needs.policy.result }}" = "success"
