@@ -5,7 +5,7 @@ import OverviewPage from './OverviewPage';
 import PipelinePage from './PipelinePage';
 import GatesPage from './GatesPage';
 import FindingsPage from './FindingsPage';
-import { jsonResponse, allPassingJobs, rawJob, rawRun, stubFetch } from '../test/fixtures';
+import { jsonResponse, allPassingJobs, rawJob, rawRun, scanRoutes, scanSummaryFixture, stubFetch } from '../test/fixtures';
 
 function renderPage(ui: React.ReactElement) {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -157,6 +157,7 @@ describe('Scanner findings page', () => {
     stubFetch([
       [RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })],
       [ARTIFACTS_1001, () => jsonResponse({ total_count: 0, artifacts: [] })],
+      ...scanRoutes(),
     ]);
     renderPage(<FindingsPage />);
     expect(await screen.findByText('No machine-readable findings published yet')).toBeInTheDocument();
@@ -165,6 +166,7 @@ describe('Scanner findings page', () => {
   it('lists artifacts when a run published some, without parsing their contents', async () => {
     stubFetch([
       [RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })],
+      ...scanRoutes(),
       [
         ARTIFACTS_1001,
         () =>
@@ -177,6 +179,68 @@ describe('Scanner findings page', () => {
     renderPage(<FindingsPage />);
     expect(await screen.findByText('bandit.sarif')).toBeInTheDocument();
     expect(screen.queryByText('No machine-readable findings published yet')).not.toBeInTheDocument();
+  });
+});
+
+describe('Stored scanner results', () => {
+  const pending = () => new Promise<Response>(() => {}) as unknown as Response;
+
+  it('shows a loading state while the summary files load', () => {
+    stubFetch([[RUN_LATEST, pending], ...scanRoutes()]);
+    renderPage(<FindingsPage />);
+    expect(screen.getByRole('status', { name: /loading scanner results/i })).toBeInTheDocument();
+  });
+
+  it('shows severity totals and per-scanner status from a stored summary, and marks the rest not run', async () => {
+    stubFetch([
+      [RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })],
+      [ARTIFACTS_1001, () => jsonResponse({ total_count: 0, artifacts: [] })],
+      ...scanRoutes({ 'summary-gitleaks.json': scanSummaryFixture() }),
+    ]);
+    renderPage(<FindingsPage />);
+    const rows = await screen.findAllByTestId('scanner-row');
+    expect(rows).toHaveLength(8);
+    const gitleaks = rows.find((r) => r.getAttribute('data-file') === 'summary-gitleaks.json')!;
+    expect(within(gitleaks).getByTestId('status-badge')).toHaveAttribute('data-status', 'fail');
+    expect(within(gitleaks).getByText('local run')).toBeInTheDocument();
+    const trivy = rows.find((r) => r.getAttribute('data-file') === 'summary-trivy.json')!;
+    expect(within(trivy).getByText(/not run locally/i)).toBeInTheDocument();
+    expect(screen.getByText('aws-access-token')).toBeInTheDocument();
+    expect(screen.getByTestId('severity-badge')).toHaveAttribute('data-severity', 'high');
+    expect(screen.getByText('History: none. Each scanner has at most one stored result, so there is no trend to show.', { exact: false })).toBeInTheDocument();
+  });
+
+  it('shows the empty state when no scanner has a stored summary', async () => {
+    stubFetch([[RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })], [ARTIFACTS_1001, () => jsonResponse({ total_count: 0, artifacts: [] })], ...scanRoutes()]);
+    renderPage(<FindingsPage />);
+    expect(await screen.findByText('No scanner results are stored')).toBeInTheDocument();
+    expect(screen.queryByTestId('scanner-row')).not.toBeInTheDocument();
+  });
+
+  it('shows an invalid file as a row error instead of a fake result', async () => {
+    stubFetch([
+      [RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })],
+      [ARTIFACTS_1001, () => jsonResponse({ total_count: 0, artifacts: [] })],
+      ...scanRoutes({ 'summary-bandit.json': { schema: 'other' } }),
+    ]);
+    renderPage(<FindingsPage />);
+    expect(await screen.findByText(/Invalid file: Scanner summary does not match/)).toBeInTheDocument();
+  });
+
+  it('shows the error state with a retry when the request fails', async () => {
+    stubFetch([
+      [RUN_LATEST, () => jsonResponse({ workflow_runs: [rawRun()] })],
+      [ARTIFACTS_1001, () => jsonResponse({ total_count: 0, artifacts: [] })],
+      [
+        'scan-results/',
+        () => {
+          throw new TypeError('Failed to fetch');
+        },
+      ],
+    ]);
+    renderPage(<FindingsPage />);
+    expect(await screen.findByText('Could not load pipeline data')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });
 

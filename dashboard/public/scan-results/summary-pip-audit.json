@@ -1,0 +1,19 @@
+{
+  "schema": "scan-summary/v1",
+  "scanner": "pip-audit",
+  "scanner_version": "2.7.3",
+  "run_id": 0,
+  "origin": "local",
+  "commit": "d3ebe7eea78cf71579c0484a136b53bac9408a2e",
+  "target": "hvs0/enterprise-gitops-platform",
+  "generated_at": "2026-12-13T19:14:09Z",
+  "status": "passed",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "unknown": 0
+  },
+  "findings": []
+}

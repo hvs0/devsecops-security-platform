@@ -1,6 +1,6 @@
 # DevSecOps Security Platform
 
-A GitHub Actions pipeline with five security gates and a security gate that aggregates them, plus a read-only dashboard for the results.
+A GitHub Actions pipeline with security gates that scan two other repos and an aggregate gate that fails if any of them fails, plus a read-only dashboard for the results.
 
 **Dashboard:** https://devsecops-dashboard.vercel.app
 
@@ -13,11 +13,15 @@ A GitHub Actions pipeline with five security gates and a security gate that aggr
 | 3 | pip-audit 2.7.3 | `orders-api/requirements.txt` | known vulnerable dependency |
 | 4 | checkov 3.4.15 | Helm chart and Terraform | any failed policy |
 | 5 | trivy 0.65.0 | `orders-api` container image | HIGH or CRITICAL with a fix |
+| 6 | semgrep 1.189.0 | Python SAST on `orders-api` (p/python, p/owasp-top-ten) | any ERROR-severity finding |
+| 7 | conftest 0.71.1 + helm v4.3.3 | OPA policies on the rendered orders-api chart | any failed deny rule |
 | - | security gate | all of the above | any gate is not `success` |
 
 The workflow is `.github/workflows/devsecops.yml`. The dashboard's Docs page lists the exact local commands for each gate.
 
-The gates publish pass/fail only. No SARIF or JSON results are uploaded yet, so the dashboard's Scanner findings page reports that no machine-readable findings have been published.
+The workflow on `feature/completion-audit` writes each scanner's native report (JSON or SARIF) and a normalized `scan-summary/v1` file, and uploads them as `scan-<scanner>-<run_id>` artifacts, even when a gate fails. The aggregate gate runs `scripts/ci/gate.py`, which fails unless every gate job succeeded. That branch is not on `main` yet: pushing workflow changes needs the `workflow` token scope.
+
+Which scanner runs are real, with their exact commands and exit codes, is recorded in `docs/SECURITY-RUNS.md`. Trivy and Semgrep were not run locally.
 
 ## Dashboard
 
@@ -28,7 +32,7 @@ A React, TypeScript, Vite and Tailwind app in `dashboard/`. It calls the public 
 | Overview | latest run, branch, duration, each gate's job status |
 | Pipeline history | last 20 runs, branch and conclusion filters, conclusion chart |
 | Gates | one card per gate with its job status and log link |
-| Scanner findings | artifacts of the latest run (none published yet) |
+| Scanner findings | stored `scan-summary/v1` results from `public/scan-results/` (local runs, see `docs/SECURITY-RUNS.md`) and the latest run's artifact names |
 | Architecture | SVG of the gate flow |
 | Docs | what each gate checks and how to reproduce it |
 

@@ -1,0 +1,28 @@
+{
+  "schema": "scan-summary/v1",
+  "scanner": "checkov",
+  "scanner_version": "3.4.15",
+  "run_id": 0,
+  "origin": "local",
+  "commit": "07d0061c560c35a2c5dcd1a8a71569bcf26ccb37",
+  "target": "hvs0/aws-infrastructure-automation",
+  "generated_at": "2026-12-13T19:17:28Z",
+  "status": "failed",
+  "counts": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "unknown": 0
+  },
+  "findings": [
+    {
+      "id": "CKV2_AWS_61",
+      "severity": "high",
+      "title": "Ensure that an S3 bucket has a lifecycle configuration",
+      "component": "aws-infrastructure-automation/terraform/inventory.tf",
+      "location": "aws-infrastructure-automation/terraform/inventory.tf:94",
+      "remediation": "Ensure that an S3 bucket has a lifecycle configuration\nResource: aws_s3_bucket.reports"
+    }
+  ]
+}

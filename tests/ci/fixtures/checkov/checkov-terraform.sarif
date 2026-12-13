@@ -1,0 +1,1293 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Checkov",
+          "version": "3.4.15",
+          "informationUri": "https://checkov.io",
+          "rules": [
+            {
+              "id": "CKV2_AWS_61",
+              "name": "Ensure that an S3 bucket has a lifecycle configuration",
+              "shortDescription": {
+                "text": "Ensure that an S3 bucket has a lifecycle configuration"
+              },
+              "fullDescription": {
+                "text": "Ensure that an S3 bucket has a lifecycle configuration"
+              },
+              "help": {
+                "text": "Ensure that an S3 bucket has a lifecycle configuration\nResource: aws_s3_bucket.reports"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-61"
+            },
+            {
+              "id": "CKV_AWS_355",
+              "name": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions",
+              "shortDescription": {
+                "text": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions"
+              },
+              "fullDescription": {
+                "text": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions"
+              },
+              "help": {
+                "text": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions\nResource: aws_iam_role_policy.inventory_read"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-355"
+            },
+            {
+              "id": "CKV_AWS_27",
+              "name": "Ensure all data stored in the SQS queue is encrypted",
+              "shortDescription": {
+                "text": "Ensure all data stored in the SQS queue is encrypted"
+              },
+              "fullDescription": {
+                "text": "Ensure all data stored in the SQS queue is encrypted"
+              },
+              "help": {
+                "text": "Ensure all data stored in the SQS queue is encrypted\nResource: aws_sqs_queue.inventory_dlq"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-16-encrypt-sqs-queue"
+            },
+            {
+              "id": "CKV_AWS_158",
+              "name": "Ensure that CloudWatch Log Group is encrypted by KMS",
+              "shortDescription": {
+                "text": "Ensure that CloudWatch Log Group is encrypted by KMS"
+              },
+              "fullDescription": {
+                "text": "Ensure that CloudWatch Log Group is encrypted by KMS"
+              },
+              "help": {
+                "text": "Ensure that CloudWatch Log Group is encrypted by KMS\nResource: aws_cloudwatch_log_group.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-cloudwatch-log-group-is-encrypted-by-kms"
+            },
+            {
+              "id": "CKV_AWS_272",
+              "name": "Ensure AWS Lambda function is configured to validate code-signing",
+              "shortDescription": {
+                "text": "Ensure AWS Lambda function is configured to validate code-signing"
+              },
+              "fullDescription": {
+                "text": "Ensure AWS Lambda function is configured to validate code-signing"
+              },
+              "help": {
+                "text": "Ensure AWS Lambda function is configured to validate code-signing\nResource: aws_lambda_function.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-272"
+            },
+            {
+              "id": "CKV_AWS_173",
+              "name": "Check encryption settings for Lambda environmental variable",
+              "shortDescription": {
+                "text": "Check encryption settings for Lambda environmental variable"
+              },
+              "fullDescription": {
+                "text": "Check encryption settings for Lambda environmental variable"
+              },
+              "help": {
+                "text": "Check encryption settings for Lambda environmental variable\nResource: aws_lambda_function.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-serverless-policies/bc-aws-serverless-5"
+            },
+            {
+              "id": "CKV_AWS_115",
+              "name": "Ensure that AWS Lambda function is configured for function-level concurrent execution limit",
+              "shortDescription": {
+                "text": "Ensure that AWS Lambda function is configured for function-level concurrent execution limit"
+              },
+              "fullDescription": {
+                "text": "Ensure that AWS Lambda function is configured for function-level concurrent execution limit"
+              },
+              "help": {
+                "text": "Ensure that AWS Lambda function is configured for function-level concurrent execution limit\nResource: aws_lambda_function.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-for-function-level-concurrent-execution-limit"
+            },
+            {
+              "id": "CKV_AWS_117",
+              "name": "Ensure that AWS Lambda function is configured inside a VPC",
+              "shortDescription": {
+                "text": "Ensure that AWS Lambda function is configured inside a VPC"
+              },
+              "fullDescription": {
+                "text": "Ensure that AWS Lambda function is configured inside a VPC"
+              },
+              "help": {
+                "text": "Ensure that AWS Lambda function is configured inside a VPC\nResource: aws_lambda_function.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-inside-a-vpc-1"
+            },
+            {
+              "id": "CKV_AWS_258",
+              "name": "Ensure that Lambda function URLs AuthType is not None",
+              "shortDescription": {
+                "text": "Ensure that Lambda function URLs AuthType is not None"
+              },
+              "fullDescription": {
+                "text": "Ensure that Lambda function URLs AuthType is not None"
+              },
+              "help": {
+                "text": "Ensure that Lambda function URLs AuthType is not None\nResource: aws_lambda_function_url.inventory"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-aws-authtype-for-your-lambda-function-urls-is-defined"
+            },
+            {
+              "id": "CKV_AWS_86",
+              "name": "Ensure CloudFront distribution has Access Logging enabled",
+              "shortDescription": {
+                "text": "Ensure CloudFront distribution has Access Logging enabled"
+              },
+              "fullDescription": {
+                "text": "Ensure CloudFront distribution has Access Logging enabled"
+              },
+              "help": {
+                "text": "Ensure CloudFront distribution has Access Logging enabled\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/logging-20"
+            },
+            {
+              "id": "CKV_AWS_310",
+              "name": "Ensure CloudFront distributions should have origin failover configured",
+              "shortDescription": {
+                "text": "Ensure CloudFront distributions should have origin failover configured"
+              },
+              "fullDescription": {
+                "text": "Ensure CloudFront distributions should have origin failover configured"
+              },
+              "help": {
+                "text": "Ensure CloudFront distributions should have origin failover configured\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-310"
+            },
+            {
+              "id": "CKV_AWS_374",
+              "name": "Ensure AWS CloudFront web distribution has geo restriction enabled",
+              "shortDescription": {
+                "text": "Ensure AWS CloudFront web distribution has geo restriction enabled"
+              },
+              "fullDescription": {
+                "text": "Ensure AWS CloudFront web distribution has geo restriction enabled"
+              },
+              "help": {
+                "text": "Ensure AWS CloudFront web distribution has geo restriction enabled\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/bc-aws-374"
+            },
+            {
+              "id": "CKV_AWS_174",
+              "name": "Verify CloudFront Distribution Viewer Certificate is using TLS v1.2 or higher",
+              "shortDescription": {
+                "text": "Verify CloudFront Distribution Viewer Certificate is using TLS v1.2 or higher"
+              },
+              "fullDescription": {
+                "text": "Verify CloudFront Distribution Viewer Certificate is using TLS v1.2 or higher"
+              },
+              "help": {
+                "text": "Verify CloudFront Distribution Viewer Certificate is using TLS v1.2 or higher\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/bc-aws-networking-63"
+            },
+            {
+              "id": "CKV_AWS_68",
+              "name": "CloudFront Distribution should have WAF enabled",
+              "shortDescription": {
+                "text": "CloudFront Distribution should have WAF enabled"
+              },
+              "fullDescription": {
+                "text": "CloudFront Distribution should have WAF enabled"
+              },
+              "help": {
+                "text": "CloudFront Distribution should have WAF enabled\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-27"
+            },
+            {
+              "id": "CKV_AWS_301",
+              "name": "Ensure that AWS Lambda function is not publicly accessible",
+              "shortDescription": {
+                "text": "Ensure that AWS Lambda function is not publicly accessible"
+              },
+              "fullDescription": {
+                "text": "Ensure that AWS Lambda function is not publicly accessible"
+              },
+              "help": {
+                "text": "Ensure that AWS Lambda function is not publicly accessible\nResource: aws_lambda_permission.public_invoke"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-301"
+            },
+            {
+              "id": "CKV_AWS_130",
+              "name": "Ensure VPC subnets do not assign public IP by default",
+              "shortDescription": {
+                "text": "Ensure VPC subnets do not assign public IP by default"
+              },
+              "fullDescription": {
+                "text": "Ensure VPC subnets do not assign public IP by default"
+              },
+              "help": {
+                "text": "Ensure VPC subnets do not assign public IP by default\nResource: aws_subnet.public"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-vpc-subnets-do-not-assign-public-ip-by-default"
+            },
+            {
+              "id": "CKV_AWS_260",
+              "name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+              "shortDescription": {
+                "text": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+              },
+              "fullDescription": {
+                "text": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+              },
+              "help": {
+                "text": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80\nResource: aws_security_group.app"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-groups-do-not-allow-ingress-from-00000-to-port-80"
+            },
+            {
+              "id": "CKV_AWS_126",
+              "name": "Ensure that detailed monitoring is enabled for EC2 instances",
+              "shortDescription": {
+                "text": "Ensure that detailed monitoring is enabled for EC2 instances"
+              },
+              "fullDescription": {
+                "text": "Ensure that detailed monitoring is enabled for EC2 instances"
+              },
+              "help": {
+                "text": "Ensure that detailed monitoring is enabled for EC2 instances\nResource: aws_instance.app"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/ensure-that-detailed-monitoring-is-enabled-for-ec2-instances"
+            },
+            {
+              "id": "CKV_AWS_135",
+              "name": "Ensure that EC2 is EBS optimized",
+              "shortDescription": {
+                "text": "Ensure that EC2 is EBS optimized"
+              },
+              "fullDescription": {
+                "text": "Ensure that EC2 is EBS optimized"
+              },
+              "help": {
+                "text": "Ensure that EC2 is EBS optimized\nResource: aws_instance.app"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-ec2-is-ebs-optimized"
+            },
+            {
+              "id": "CKV_AWS_136",
+              "name": "Ensure that ECR repositories are encrypted using KMS",
+              "shortDescription": {
+                "text": "Ensure that ECR repositories are encrypted using KMS"
+              },
+              "fullDescription": {
+                "text": "Ensure that ECR repositories are encrypted using KMS"
+              },
+              "help": {
+                "text": "Ensure that ECR repositories are encrypted using KMS\nResource: aws_ecr_repository.orders"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-ecr-repositories-are-encrypted"
+            },
+            {
+              "id": "CKV2_AWS_42",
+              "name": "Ensure AWS CloudFront distribution uses custom SSL certificate",
+              "shortDescription": {
+                "text": "Ensure AWS CloudFront distribution uses custom SSL certificate"
+              },
+              "fullDescription": {
+                "text": "Ensure AWS CloudFront distribution uses custom SSL certificate"
+              },
+              "help": {
+                "text": "Ensure AWS CloudFront distribution uses custom SSL certificate\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-cloudfront-distribution-uses-custom-ssl-certificate"
+            },
+            {
+              "id": "CKV2_AWS_47",
+              "name": "Ensure AWS CloudFront attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability",
+              "shortDescription": {
+                "text": "Ensure AWS CloudFront attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability"
+              },
+              "fullDescription": {
+                "text": "Ensure AWS CloudFront attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability"
+              },
+              "help": {
+                "text": "Ensure AWS CloudFront attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability\nResource: aws_cloudfront_distribution.dashboard"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-47"
+            },
+            {
+              "id": "CKV2_AWS_62",
+              "name": "Ensure S3 buckets should have event notifications enabled",
+              "shortDescription": {
+                "text": "Ensure S3 buckets should have event notifications enabled"
+              },
+              "fullDescription": {
+                "text": "Ensure S3 buckets should have event notifications enabled"
+              },
+              "help": {
+                "text": "Ensure S3 buckets should have event notifications enabled\nResource: aws_s3_bucket.reports"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-2-62"
+            },
+            {
+              "id": "CKV_AWS_144",
+              "name": "Ensure that S3 bucket has cross-region replication enabled",
+              "shortDescription": {
+                "text": "Ensure that S3 bucket has cross-region replication enabled"
+              },
+              "fullDescription": {
+                "text": "Ensure that S3 bucket has cross-region replication enabled"
+              },
+              "help": {
+                "text": "Ensure that S3 bucket has cross-region replication enabled\nResource: aws_s3_bucket.reports"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled"
+            },
+            {
+              "id": "CKV_AWS_18",
+              "name": "Ensure the S3 bucket has access logging enabled",
+              "shortDescription": {
+                "text": "Ensure the S3 bucket has access logging enabled"
+              },
+              "fullDescription": {
+                "text": "Ensure the S3 bucket has access logging enabled"
+              },
+              "help": {
+                "text": "Ensure the S3 bucket has access logging enabled\nResource: aws_s3_bucket.reports"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging"
+            },
+            {
+              "id": "CKV_AWS_145",
+              "name": "Ensure that S3 buckets are encrypted with KMS by default",
+              "shortDescription": {
+                "text": "Ensure that S3 buckets are encrypted with KMS by default"
+              },
+              "fullDescription": {
+                "text": "Ensure that S3 buckets are encrypted with KMS by default"
+              },
+              "help": {
+                "text": "Ensure that S3 buckets are encrypted with KMS by default\nResource: aws_s3_bucket.reports"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-buckets-are-encrypted-with-kms-by-default"
+            }
+          ],
+          "organization": "bridgecrew"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CKV2_AWS_61",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Ensure that an S3 bucket has a lifecycle configuration"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 94,
+                  "endLine": 100
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_355",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Ensure no IAM policies documents allow \"*\" as a statement's resource for restrictable actions"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 91
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Same read-only Describe and List actions as CKV_AWS_356. Resource-level permissions are not supported for these APIs"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_27",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Ensure all data stored in the SQS queue is encrypted"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 128,
+                  "endLine": 132
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Queue holds only failed-invocation events with no sensitive data. SSE-SQS is not used to keep the free-tier setup simple"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_158",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that CloudWatch Log Group is encrypted by KMS"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 140,
+                  "endLine": 144
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Log group uses default CloudWatch encryption. A KMS key adds monthly cost outside the free tier"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_272",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Ensure AWS Lambda function is configured to validate code-signing"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 146,
+                  "endLine": 182
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Code signing needs a signing profile and adds cost. The code is built from this repo and deployed by Terraform"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_173",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Check encryption settings for Lambda environmental variable"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 146,
+                  "endLine": 182
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Only a non-sensitive project tag is stored in environment variables. Default AWS-managed encryption applies, and a customer KMS key adds monthly cost"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_115",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that AWS Lambda function is configured for function-level concurrent execution limit"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 146,
+                  "endLine": 182
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Account concurrency limit is 10. Reserving concurrency would leave fewer than the minimum unreserved executions, so AWS rejects it"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_117",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that AWS Lambda function is configured inside a VPC"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 146,
+                  "endLine": 182
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Read-only API that calls only AWS control-plane endpoints. A VPC needs a NAT gateway for those calls, which costs money outside the free tier"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_258",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that Lambda function URLs AuthType is not None"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 185,
+                  "endLine": 196
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Public read-only endpoint by design. Dashboard visitors have no login, and the handler accepts only GET"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_86",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "Ensure CloudFront distribution has Access Logging enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "CloudFront access logs need an S3 bucket and add storage cost"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_310",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Ensure CloudFront distributions should have origin failover configured"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Single S3 origin for static content. Origin failover needs a second origin and adds cost"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_374",
+          "ruleIndex": 11,
+          "level": "warning",
+          "message": {
+            "text": "Ensure AWS CloudFront web distribution has geo restriction enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Geo restriction is not needed for a public portfolio demo"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_174",
+          "ruleIndex": 12,
+          "level": "warning",
+          "message": {
+            "text": "Verify CloudFront Distribution Viewer Certificate is using TLS v1.2 or higher"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Default CloudFront certificate supports only TLSv1 for viewers. TLS 1.2 enforcement needs a custom domain and ACM certificate"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_68",
+          "ruleIndex": 13,
+          "level": "warning",
+          "message": {
+            "text": "CloudFront Distribution should have WAF enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "AWS WAF costs a monthly fee per web ACL and per rule, outside the free tier. Dashboard is read-only static content"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_301",
+          "ruleIndex": 14,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that AWS Lambda function is not publicly accessible"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 379,
+                  "endLine": 385
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Intentional. The function URL is a public, read-only GET endpoint for the dashboard. The handler rejects every other method"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_130",
+          "ruleIndex": 15,
+          "level": "warning",
+          "message": {
+            "text": "Ensure VPC subnets do not assign public IP by default"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 17,
+                  "endLine": 25
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Public subnet by design. The instance serves a public demo over HTTP on port 80"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_260",
+          "ruleIndex": 16,
+          "level": "warning",
+          "message": {
+            "text": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 48,
+                  "endLine": 113
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Public HTTP on port 80 is the point of the demo. The API is the only service listening there"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_158",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that CloudWatch Log Group is encrypted by KMS"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 117,
+                  "endLine": 121
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Log group uses the default CloudWatch encryption. A KMS key adds monthly cost outside the free tier"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_126",
+          "ruleIndex": 17,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that detailed monitoring is enabled for EC2 instances"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 221,
+                  "endLine": 244
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Detailed CloudWatch monitoring costs extra. Basic (free) metrics are used; the SRE project covers app-level metrics"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_135",
+          "ruleIndex": 18,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that EC2 is EBS optimized"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 221,
+                  "endLine": 244
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "T3 instances are EBS-optimized by default. Setting this flag would force instance replacement"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_136",
+          "ruleIndex": 19,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that ECR repositories are encrypted using KMS"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/main.tf"
+                },
+                "region": {
+                  "startLine": 248,
+                  "endLine": 256
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Default AES-256 encryption at rest is used. A customer-managed KMS key costs money and is outside the free tier"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV2_AWS_42",
+          "ruleIndex": 20,
+          "level": "warning",
+          "message": {
+            "text": "Ensure AWS CloudFront distribution uses custom SSL certificate"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "No custom domain or ACM certificate is configured. The default *.cloudfront.net HTTPS certificate is used"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV2_AWS_47",
+          "ruleIndex": 21,
+          "level": "warning",
+          "message": {
+            "text": "Ensure AWS CloudFront attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 286,
+                  "endLine": 338
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "AWS WAF costs a monthly fee, outside the free tier. Dashboard is read-only static content"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV2_AWS_62",
+          "ruleIndex": 22,
+          "level": "warning",
+          "message": {
+            "text": "Ensure S3 buckets should have event notifications enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 94,
+                  "endLine": 100
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "No event consumers. The inventory Lambda reads objects on demand"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV2_AWS_62",
+          "ruleIndex": 22,
+          "level": "warning",
+          "message": {
+            "text": "Ensure S3 buckets should have event notifications enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 200,
+                  "endLine": 207
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "No downstream consumers. Bucket holds static build output only"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_144",
+          "ruleIndex": 23,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that S3 bucket has cross-region replication enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 94,
+                  "endLine": 100
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Cross-region replication is not needed for small JSON report objects"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_144",
+          "ruleIndex": 23,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that S3 bucket has cross-region replication enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 200,
+                  "endLine": 207
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Cross-region replication for a static demo site costs extra storage and transfer. Site is rebuilt from the repo"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_18",
+          "ruleIndex": 24,
+          "level": "warning",
+          "message": {
+            "text": "Ensure the S3 bucket has access logging enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 94,
+                  "endLine": 100
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Access logging needs a second bucket and adds storage and request cost. Objects are small JSON reports"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_18",
+          "ruleIndex": 24,
+          "level": "warning",
+          "message": {
+            "text": "Ensure the S3 bucket has access logging enabled"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 200,
+                  "endLine": 207
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Access logging needs a second bucket and adds storage and request cost. Hosting is public static content only"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_145",
+          "ruleIndex": 25,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that S3 buckets are encrypted with KMS by default"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 94,
+                  "endLine": 100
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Customer KMS key costs money outside the free tier. Bucket uses AES256 server-side encryption"
+            }
+          ]
+        },
+        {
+          "ruleId": "CKV_AWS_145",
+          "ruleIndex": 25,
+          "level": "warning",
+          "message": {
+            "text": "Ensure that S3 buckets are encrypted with KMS by default"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "aws-infrastructure-automation/terraform/inventory.tf"
+                },
+                "region": {
+                  "startLine": 200,
+                  "endLine": 207
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "inSource",
+              "justification": "Customer KMS key costs about $1 per month, outside the free tier. Bucket uses AES256 server-side encryption"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
