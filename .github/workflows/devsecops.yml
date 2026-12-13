@@ -21,9 +21,6 @@ jobs:
           path: target-gitops
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITLEAKS_CONFIG: ""
-        with:
 
   sast:
     name: Gate 2 - Python SAST (bandit, medium+ severity fails)
